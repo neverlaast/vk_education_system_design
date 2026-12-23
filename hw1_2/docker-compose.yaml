@@ -1,0 +1,267 @@
+services:
+  namenode:
+    platform: linux/amd64
+    networks:
+      - spark_mts
+    image: apache/hadoop:3.3.6
+    hostname: namenode
+    user: root
+    command: >
+      bash -c "
+        if [ ! -d /hadoop/dfs/name/current ]; then
+          echo 'Formatting NameNode...'
+          hdfs namenode -format -force
+        fi &&
+        hdfs namenode
+      "
+    ports:
+      - 9870:9870
+    env_file:
+      - ./config.env
+    volumes:
+      - namenode_data:/hadoop/dfs/name
+    environment:
+      ENSURE_NAMENODE_DIR: "/hadoop/dfs/name"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9870"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  datanode1:
+    platform: linux/amd64
+    networks:
+      - spark_mts
+    ports:
+      - 9864:9864
+    user: root
+    image: apache/hadoop:3.3.6
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode1_data:/hadoop/dfs/data
+    env_file:
+      - ./config.env
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  datanode2:
+    platform: linux/amd64
+    networks:
+      - spark_mts
+    ports:
+      - 9865:9864
+    user: root
+    image: apache/hadoop:3.3.6
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode2_data:/hadoop/dfs/data
+    env_file:
+      - ./config.env
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  hdfs-init:
+    platform: linux/amd64
+    image: apache/hadoop:3.3.6
+    hostname: hdfs-init
+    networks:
+      - spark_mts
+    depends_on:
+      namenode:
+        condition: service_healthy
+    env_file:
+      - ./config.env
+    command: >
+      bash -c "
+        echo 'Waiting for NameNode...' &&
+        sleep 10 &&
+        hdfs dfsadmin -safemode wait &&
+        echo 'Creating Hive warehouse directories in HDFS...' &&
+        hdfs dfs -mkdir -p /user/hive/warehouse &&
+        hdfs dfs -chmod -R 777 /user/hive/warehouse &&
+        echo 'HDFS initialization complete.'
+      "
+    restart: "no"
+
+  postgres:
+    platform: linux/amd64
+    networks:
+      - spark_mts
+    image: postgres:11
+    hostname: hive-metastore-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=hive
+      - POSTGRES_PASSWORD=hive
+      - POSTGRES_DB=metastore
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hive -d metastore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  metastore:
+    platform: linux/amd64
+    user: root
+    networks:
+      - spark_mts
+    image: apache/hive:3.1.3
+    ports:
+      - 9083:9083
+    depends_on:
+      - postgres
+    environment:
+      SERVICE_NAME: metastore
+      DB_DRIVER: postgres
+      IS_RESUME: "true"
+      SERVICE_OPTS: >-
+        -Djavax.jdo.option.ConnectionDriverName=org.postgresql.Driver
+        -Djavax.jdo.option.ConnectionURL=jdbc:postgresql://postgres:5432/metastore
+        -Djavax.jdo.option.ConnectionUserName=hive
+        -Djavax.jdo.option.ConnectionPassword=hive
+    volumes:
+      - ./drivers/postgresql-42.7.7.jar:/opt/hive/lib/postgres.jar
+
+  spark-master:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: dockerfile.spark
+    container_name: spark-master
+    command: >
+      bash -c "
+        /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+        --host spark-master
+        --port 7077
+        --webui-port 8080
+      "
+    environment:
+      SPARK_MODE: master
+      SPARK_LOG_LEVEL: INFO
+      SPARK_EVENTLOG_ENABLED: "true"
+      SPARK_EVENTLOG_DIR: hdfs://namenode:9000/spark-history
+      SPARK_NO_DAEMONIZE: "true"
+      PYSPARK_PYTHON: /usr/bin/python3
+      PYSPARK_DRIVER_PYTHON: /usr/bin/python3
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+    depends_on:
+      - namenode
+    networks:
+      - spark_mts
+
+  spark-worker-1:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: dockerfile.spark
+    container_name: spark-worker-1
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--webui-port", "8081"]
+    environment:
+      SPARK_MODE: worker
+      SPARK_WORKER_CORES: "2"
+      SPARK_WORKER_MEMORY: 2G
+      SPARK_LOG_LEVEL: INFO
+      SPARK_EVENTLOG_ENABLED: "true"
+      SPARK_EVENTLOG_DIR: hdfs://namenode:9000/spark-history
+      SPARK_NO_DAEMONIZE: "true"
+      PYSPARK_PYTHON: /usr/bin/python3
+      PYSPARK_DRIVER_PYTHON: /usr/bin/python3
+    depends_on:
+      - spark-master
+    ports:
+      - "8081:8081"
+    networks:
+      - spark_mts
+
+  spark-worker-2:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: dockerfile.spark
+    container_name: spark-worker-2
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--webui-port", "8082"]
+    environment:
+      SPARK_MODE: worker
+      SPARK_WORKER_CORES: "2"
+      SPARK_WORKER_MEMORY: 2G
+      SPARK_LOG_LEVEL: INFO
+      SPARK_EVENTLOG_ENABLED: "true"
+      SPARK_EVENTLOG_DIR: hdfs://namenode:9000/spark-history
+      SPARK_NO_DAEMONIZE: "true"
+      PYSPARK_PYTHON: /usr/bin/python3
+      PYSPARK_DRIVER_PYTHON: /usr/bin/python3
+    depends_on:
+      - spark-master
+    ports:
+      - "8082:8082"
+    networks:
+      - spark_mts
+
+  spark-history-server:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: dockerfile.spark
+    container_name: spark-history
+    command: >
+      bash -c "
+        /opt/spark/sbin/start-history-server.sh &&
+        tail -f /dev/null
+      "
+    environment:
+      SPARK_HISTORY_OPTS: -Dspark.history.fs.logDirectory=hdfs://namenode:9000/spark-history
+      SPARK_HISTORY_UI_PORT: "18080"
+      SPARK_LOG_LEVEL: INFO
+    depends_on:
+      - namenode
+    ports:
+      - "18080:18080"
+    networks:
+      - spark_mts
+
+  jupyter:
+    build:
+      context: .
+      dockerfile: dockerfile.jupyter
+    hostname: jupyter
+    networks:
+      - spark_mts
+    healthcheck:
+      disable: true
+    ports:
+      - "8888:8888"
+      - "4040:4040"
+      - "4041:4041"
+      - "7078:7078"
+      - "7079:7079"
+    environment:
+      HADOOP_CONF_DIR: /etc/hadoop
+      HADOOP_USER_NAME: hadoop
+      PYSPARK_PYTHON: /usr/bin/python3
+      PYSPARK_DRIVER_PYTHON: /usr/bin/python3
+      PYSPARK_SUBMIT_ARGS: --master spark://spark-master:7077 pyspark-shell
+    volumes:
+      - ./hadoop-config:/etc/hadoop:ro
+      - ./notebooks:/home/jovyan/work
+    depends_on:
+      - spark-master
+      - namenode
+
+networks:
+  spark_mts:
+
+volumes:
+  namenode_data:
+  datanode1_data:
+  datanode2_data:
+  postgres_data:
+  hive_metastore_data:
+  hive_server_data:
+  spark-events:
