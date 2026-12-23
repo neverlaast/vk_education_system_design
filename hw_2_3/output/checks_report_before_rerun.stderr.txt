@@ -1,7 +1,0 @@
- Container dwh-hw2-3-tools-run-4bbfb545f2c1 Creating 
- Container dwh-hw2-3-tools-run-4bbfb545f2c1 Created 
-26/11/17 22:44:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-Setting default log level to "WARN".
-To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/11/17 22:45:03 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
-[Stage 0:>                                                          (0 + 2) / 2]                                                                                
