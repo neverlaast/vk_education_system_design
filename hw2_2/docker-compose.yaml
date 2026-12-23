@@ -1,0 +1,54 @@
+name: dwh-hw2-2
+
+services:
+  rustfs:
+    image: rustfs/rustfs:latest
+    platform: linux/arm64
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: scd2student
+      RUSTFS_SECRET_KEY: scd2-local-secret-2026
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+      RUSTFS_OBS_LOG_DIRECTORY: /tmp/rustfs-logs
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - rustfs_data:/data
+    mem_limit: 1g
+    cpus: 1.0
+
+  jupyter:
+    image: quay.io/jupyter/pyspark-notebook:spark-3.5.3
+    platform: linux/arm64
+    command:
+      - start-notebook.py
+      - --IdentityProvider.token=scd2-local-token
+      - --ServerApp.root_dir=/home/jovyan/work
+    environment:
+      PYSPARK_SUBMIT_ARGS: >-
+        --master local[2]
+        --driver-memory 2g
+        --packages org.apache.hadoop:hadoop-aws:3.3.4
+        --conf spark.sql.shuffle.partitions=4
+        --conf spark.sql.session.timeZone=UTC
+        --conf spark.hadoop.fs.s3a.endpoint=http://rustfs:9000
+        --conf spark.hadoop.fs.s3a.endpoint.region=us-east-1
+        --conf spark.hadoop.fs.s3a.path.style.access=true
+        --conf spark.hadoop.fs.s3a.connection.ssl.enabled=false
+        pyspark-shell
+      AWS_ACCESS_KEY_ID: scd2student
+      AWS_SECRET_ACCESS_KEY: scd2-local-secret-2026
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:4040:4040"
+    volumes:
+      - ./notebooks:/home/jovyan/work
+    mem_limit: 4g
+    cpus: 2.0
+
+volumes:
+  rustfs_data:

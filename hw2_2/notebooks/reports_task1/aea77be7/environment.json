@@ -1,0 +1,25 @@
+{
+  "experiment_id": "aea77be7",
+  "spark_version": "3.5.3",
+  "python_version": "3.11.10",
+  "spark_master": "local[2]",
+  "default_parallelism": 2,
+  "driver_memory": "1g",
+  "executor_memory": "not explicitly set",
+  "executor_instances": "not explicitly set",
+  "executor_cores": "not explicitly set",
+  "session_timezone": "UTC",
+  "original_settings": {
+    "spark.sql.adaptive.enabled": "true",
+    "spark.sql.autoBroadcastJoinThreshold": "10485760b",
+    "spark.sql.shuffle.partitions": "4"
+  },
+  "explicit_strategy_settings": {
+    "spark.sql.adaptive.enabled": "false",
+    "spark.sql.autoBroadcastJoinThreshold": "-1",
+    "spark.sql.shuffle.partitions": "16"
+  },
+  "users_path": "s3a://hw22/result/",
+  "campaigns_path": "s3a://hw22/source/campaigns.csv",
+  "results_path": "s3a://hw22/task1/aea77be7"
+}

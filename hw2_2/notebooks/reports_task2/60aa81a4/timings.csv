@@ -1,0 +1,10 @@
+variant,run,seconds,path,job_group
+baseline,1,93.28174408397172,s3a://hw22/task2/60aa81a4/baseline/run_1,60aa81a4_baseline_1
+baseline,2,103.72069484001258,s3a://hw22/task2/60aa81a4/baseline/run_2,60aa81a4_baseline_2
+baseline,3,113.15410226001404,s3a://hw22/task2/60aa81a4/baseline/run_3,60aa81a4_baseline_3
+broadcast,1,80.81310482899426,s3a://hw22/task2/60aa81a4/broadcast/run_1,60aa81a4_broadcast_1
+broadcast,2,70.77373419899959,s3a://hw22/task2/60aa81a4/broadcast/run_2,60aa81a4_broadcast_2
+broadcast,3,79.60733653599164,s3a://hw22/task2/60aa81a4/broadcast/run_3,60aa81a4_broadcast_3
+salt,1,94.10189012502087,s3a://hw22/task2/60aa81a4/salt/run_1,60aa81a4_salt_1
+salt,2,91.1067670409684,s3a://hw22/task2/60aa81a4/salt/run_2,60aa81a4_salt_2
+salt,3,88.27872558200033,s3a://hw22/task2/60aa81a4/salt/run_3,60aa81a4_salt_3
