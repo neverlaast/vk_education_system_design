@@ -1,0 +1,187 @@
+Расчёт fixtures за 2026-01-21 ...
+Расчёт fixtures за 2026-01-22 ...
+Расчёт fixtures за 2026-01-23 ...
+Расчёт fixtures за 2026-01-24 ...
+Расчёт fixtures за 2026-01-25 ...
+Расчёт fixtures за 2026-01-27 ...
+
+====================================================================================================
+Контрольные примеры на data/fixtures (s3a://hw23/results/fixtures/)
+====================================================================================================
+
+--- D=2026-01-21: снимок SCD2 (0 строк)
++-------+--------+----------+----------+----------+--------+----------+
+|user_id|user_fio|user_email|user_login|valid_from|valid_to|is_current|
++-------+--------+----------+----------+----------+--------+----------+
++-------+--------+----------+----------+----------+--------+----------+
+
+[OK  ] fixtures 2026-01-21: снимок SCD2 совпадает с ожидаемым — расхождений=0
+--- D=2026-01-21: получатели (0 строк)
++-----------+-------------+------------+-------+-------+----------+----------+---------------+-------------+
+|campaign_id|campaign_name|email_domain|send_at|user_id|user_email|user_login|user_valid_from|user_valid_to|
++-----------+-------------+------------+-------+-------+----------+----------+---------------+-------------+
++-----------+-------------+------------+-------+-------+----------+----------+---------------+-------------+
+
+[OK  ] fixtures 2026-01-21: получатели совпадают с ожидаемыми (нет рассылок и пустой снимок -> пустая партиция) — расхождений=0
+[OK  ] fixtures 2026-01-21: пустая партиция campaign_recipients: 0 строк, Parquet читается — файлов=1 полей=17 отличия=нет
+[OK  ] fixtures 2026-01-21: пустой снимок user_scd2: 0 строк, Parquet читается — файлов=1 полей=14 отличия=нет
+
+--- D=2026-01-22: снимок SCD2 (1 строк)
++-------+---------+-----------------+----------+-------------------+--------+----------+
+|user_id|user_fio |user_email       |user_login|valid_from         |valid_to|is_current|
++-------+---------+-----------------+----------+-------------------+--------+----------+
+|1001   |Alice One|alice@example.com|alice     |2026-01-22 08:00:00|NULL    |true      |
++-------+---------+-----------------+----------+-------------------+--------+----------+
+
+--- D=2026-01-22: получатели (1 строк)
++-----------+-----------------------+------------+-------------------+-------+-----------------+----------+-------------------+-------------+
+|campaign_id|campaign_name          |email_domain|send_at            |user_id|user_email       |user_login|user_valid_from    |user_valid_to|
++-----------+-----------------------+------------+-------------------+-------+-----------------+----------+-------------------+-------------+
+|112        |Before_three_day_window|example.com |2026-01-22 09:00:00|1001   |alice@example.com|alice     |2026-01-22 08:00:00|NULL         |
++-----------+-----------------------+------------+-------------------+-------+-----------------+----------+-------------------+-------------+
+
+[OK  ] fixtures 2026-01-22: получатели совпадают с ожидаемыми (профиль 1001 создан в 08:00, рассылка в 09:00) — расхождений=0
+
+--- D=2026-01-23: снимок SCD2 (3 строк)
++-------+---------+------------------+----------+-------------------+-------------------+----------+
+|user_id|user_fio |user_email        |user_login|valid_from         |valid_to           |is_current|
++-------+---------+------------------+----------+-------------------+-------------------+----------+
+|1001   |Alice One|alice@example.com |alice     |2026-01-22 08:00:00|2026-01-23 12:00:00|false     |
+|1001   |Alice One|alice@mail.example|alice     |2026-01-23 12:00:00|NULL               |true      |
+|1002   |Bob Two  |bob@example.com   |bob       |2026-01-23 12:00:00|NULL               |true      |
++-------+---------+------------------+----------+-------------------+-------------------+----------+
+
+[OK  ] fixtures 2026-01-23: снимок SCD2 совпадает с ожидаемым — расхождений=0
+--- D=2026-01-23: получатели (3 строк)
++-----------+----------------------+------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+|campaign_id|campaign_name         |email_domain|send_at            |user_id|user_email        |user_login|user_valid_from    |user_valid_to      |
++-----------+----------------------+------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+|101        |Before_email_change   |example.com |2026-01-23 09:00:00|1001   |alice@example.com |alice     |2026-01-22 08:00:00|2026-01-23 12:00:00|
+|102        |Old_domain_at_boundary|example.com |2026-01-23 12:00:00|1002   |bob@example.com   |bob       |2026-01-23 12:00:00|NULL               |
+|103        |New_domain_at_boundary|mail.example|2026-01-23 12:00:00|1001   |alice@mail.example|alice     |2026-01-23 12:00:00|NULL               |
++-----------+----------------------+------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+
+[OK  ] fixtures 2026-01-23: получатели совпадают с ожидаемыми (104 (mail.example в 11:59:59) — 0 получателей: домен ещё старый) — расхождений=0
+
+--- D=2026-01-24: снимок SCD2 (6 строк)
++-------+----------+------------------+----------+-------------------+-------------------+----------+
+|user_id|user_fio  |user_email        |user_login|valid_from         |valid_to           |is_current|
++-------+----------+------------------+----------+-------------------+-------------------+----------+
+|1001   |Alice One |alice@example.com |alice     |2026-01-22 08:00:00|2026-01-23 12:00:00|false     |
+|1001   |Alice One |alice@mail.example|alice     |2026-01-23 12:00:00|2026-01-24 09:00:00|false     |
+|1001   |Alicia One|alice@mail.example|alice     |2026-01-24 09:00:00|NULL               |true      |
+|1002   |Bob Two   |bob@example.com   |bob       |2026-01-23 12:00:00|2026-01-24 00:00:00|false     |
+|1002   |Bob Two   |bob@mail.example  |bob       |2026-01-24 00:00:00|NULL               |true      |
+|1003   |Cara Three|cara@Inbox.Example|cara      |2026-01-24 18:00:00|NULL               |true      |
++-------+----------+------------------+----------+-------------------+-------------------+----------+
+
+--- D=2026-01-24: получатели (3 строк)
++-----------+-------------------+-------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+|campaign_id|campaign_name      |email_domain |send_at            |user_id|user_email        |user_login|user_valid_from    |user_valid_to      |
++-----------+-------------------+-------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+|105        |Midnight_change    |mail.example |2026-01-24 00:00:00|1001   |alice@mail.example|alice     |2026-01-23 12:00:00|2026-01-24 09:00:00|
+|105        |Midnight_change    |mail.example |2026-01-24 00:00:00|1002   |bob@mail.example  |bob       |2026-01-24 00:00:00|NULL               |
+|106        |First_profile_event|inbox.example|2026-01-24 18:00:00|1003   |cara@Inbox.Example|cara      |2026-01-24 18:00:00|NULL               |
++-----------+-------------------+-------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+
+[OK  ] fixtures 2026-01-24: получатели совпадают с ожидаемыми (107 (17:59:59) — 0: профиль 1003 появляется только в 18:00) — расхождений=0
+
+--- D=2026-01-25: снимок SCD2 (10 строк)
++-------+----------+------------------+----------+-------------------+-------------------+----------+
+|user_id|user_fio  |user_email        |user_login|valid_from         |valid_to           |is_current|
++-------+----------+------------------+----------+-------------------+-------------------+----------+
+|1001   |Alice One |alice@example.com |alice     |2026-01-22 08:00:00|2026-01-23 12:00:00|false     |
+|1001   |Alice One |alice@mail.example|alice     |2026-01-23 12:00:00|2026-01-24 09:00:00|false     |
+|1001   |Alicia One|alice@mail.example|alice     |2026-01-24 09:00:00|2026-01-25 12:00:00|false     |
+|1001   |Alicia One|alice@mail.example|alice_new |2026-01-25 12:00:00|2026-01-25 18:00:00|false     |
+|1001   |Alicia One|alice@mail.example|alice     |2026-01-25 18:00:00|NULL               |true      |
+|1002   |Bob Two   |bob@example.com   |bob       |2026-01-23 12:00:00|2026-01-24 00:00:00|false     |
+|1002   |Bob Two   |bob@mail.example  |bob       |2026-01-24 00:00:00|2026-01-25 00:00:00|false     |
+|1002   |Bob Two   |bob@post.example  |bob       |2026-01-25 00:00:00|NULL               |true      |
+|1003   |Cara Three|cara@Inbox.Example|cara      |2026-01-24 18:00:00|NULL               |true      |
+|1004   |Dan Four  |dan@example.com   |dan       |2026-01-25 23:59:59|NULL               |true      |
++-------+----------+------------------+----------+-------------------+-------------------+----------+
+
+[OK  ] fixtures 2026-01-25: снимок SCD2 совпадает с ожидаемым — расхождений=0
+--- D=2026-01-25: получатели (5 строк)
++-----------+------------------------------+------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+|campaign_id|campaign_name                 |email_domain|send_at            |user_id|user_email        |user_login|user_valid_from    |user_valid_to      |
++-----------+------------------------------+------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+|108        |Next_midnight_change          |post.example|2026-01-25 00:00:00|1002   |bob@post.example  |bob       |2026-01-25 00:00:00|NULL               |
+|109        |Repeated_profile_event        |mail.example|2026-01-25 09:00:00|1001   |alice@mail.example|alice     |2026-01-24 09:00:00|2026-01-25 12:00:00|
+|110        |Last_second_of_day            |example.com |2026-01-25 23:59:59|1004   |dan@example.com   |dan       |2026-01-25 23:59:59|NULL               |
+|115        |Changed_login_uppercase_domain|MAIL.EXAMPLE|2026-01-25 13:00:00|1001   |alice@mail.example|alice_new |2026-01-25 12:00:00|2026-01-25 18:00:00|
+|116        |Returned_profile_state        |mail.example|2026-01-25 19:00:00|1001   |alice@mail.example|alice     |2026-01-25 18:00:00|NULL               |
++-----------+------------------------------+------------+-------------------+-------+------------------+----------+-------------------+-------------------+
+
+[OK  ] fixtures 2026-01-25: получатели совпадают с ожидаемыми (113 absent.example — 0; 111 (26.01) и 114 (27.01) в интервал не входят) — расхождений=0
+
+--- D=2026-01-27: снимок SCD2 (12 строк)
++-------+-------------+--------------------+------------+-------------------+-------------------+----------+
+|user_id|user_fio     |user_email          |user_login  |valid_from         |valid_to           |is_current|
++-------+-------------+--------------------+------------+-------------------+-------------------+----------+
+|1001   |Alice One    |alice@example.com   |alice       |2026-01-22 08:00:00|2026-01-23 12:00:00|false     |
+|1001   |Alice One    |alice@mail.example  |alice       |2026-01-23 12:00:00|2026-01-24 09:00:00|false     |
+|1001   |Alicia One   |alice@mail.example  |alice       |2026-01-24 09:00:00|2026-01-25 12:00:00|false     |
+|1001   |Alicia One   |alice@mail.example  |alice_new   |2026-01-25 12:00:00|2026-01-25 18:00:00|false     |
+|1001   |Alicia One   |alice@mail.example  |alice       |2026-01-25 18:00:00|2026-01-26 00:00:00|false     |
+|1001   |Alicia Future|alice@future.example|alice_future|2026-01-26 00:00:00|NULL               |true      |
+|1002   |Bob Two      |bob@example.com     |bob         |2026-01-23 12:00:00|2026-01-24 00:00:00|false     |
+|1002   |Bob Two      |bob@mail.example    |bob         |2026-01-24 00:00:00|2026-01-25 00:00:00|false     |
+|1002   |Bob Two      |bob@post.example    |bob         |2026-01-25 00:00:00|NULL               |true      |
+|1003   |Cara Three   |cara@Inbox.Example  |cara        |2026-01-24 18:00:00|NULL               |true      |
+|1004   |Dan Four     |dan@example.com     |dan         |2026-01-25 23:59:59|NULL               |true      |
+|1005   |Eve Five     |eve@example.com     |eve         |2026-01-26 00:00:00|NULL               |true      |
++-------+-------------+--------------------+------------+-------------------+-------------------+----------+
+
+--- D=2026-01-27: получатели (0 строк)
++-----------+-------------+------------+-------+-------+----------+----------+---------------+-------------+
+|campaign_id|campaign_name|email_domain|send_at|user_id|user_email|user_login|user_valid_from|user_valid_to|
++-----------+-------------+------------+-------+-------+----------+----------+---------------+-------------+
++-----------+-------------+------------+-------+-------+----------+----------+---------------+-------------+
+
+[OK  ] fixtures 2026-01-27: получатели совпадают с ожидаемыми (единственная рассылка 114 absent.example -> пустой результат) — расхождений=0
+[OK  ] fixtures 2026-01-27: пустая партиция campaign_recipients: 0 строк, Parquet читается — файлов=1 полей=17 отличия=нет
+
+Схема user_scd2:
+root
+ |-- user_id: long (nullable = true)
+ |-- user_fio: string (nullable = true)
+ |-- user_email: string (nullable = true)
+ |-- user_login: string (nullable = true)
+ |-- valid_from: timestamp (nullable = true)
+ |-- valid_to: timestamp (nullable = true)
+ |-- is_current: boolean (nullable = true)
+ |-- _dag_id: string (nullable = true)
+ |-- _run_id: string (nullable = true)
+ |-- _task_id: string (nullable = true)
+ |-- _data_interval_start: timestamp (nullable = true)
+ |-- _data_interval_end: timestamp (nullable = true)
+ |-- _loaded_at: timestamp (nullable = true)
+ |-- snapshot_date: date (nullable = true)
+
+Схема campaign_recipients:
+root
+ |-- campaign_id: long (nullable = true)
+ |-- campaign_name: string (nullable = true)
+ |-- send_at: timestamp (nullable = true)
+ |-- email_domain: string (nullable = true)
+ |-- user_id: long (nullable = true)
+ |-- user_fio: string (nullable = true)
+ |-- user_email: string (nullable = true)
+ |-- user_login: string (nullable = true)
+ |-- user_valid_from: timestamp (nullable = true)
+ |-- user_valid_to: timestamp (nullable = true)
+ |-- _dag_id: string (nullable = true)
+ |-- _run_id: string (nullable = true)
+ |-- _task_id: string (nullable = true)
+ |-- _data_interval_start: timestamp (nullable = true)
+ |-- _data_interval_end: timestamp (nullable = true)
+ |-- _loaded_at: timestamp (nullable = true)
+ |-- calculation_date: date (nullable = true)
+
+
+====================================================================================================
+ИТОГ
+====================================================================================================
+ALL CHECKS PASSED

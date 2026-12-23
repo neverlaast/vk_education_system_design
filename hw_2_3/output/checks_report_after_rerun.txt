@@ -1,0 +1,188 @@
+dataset=demo dates=['2026-01-23', '2026-01-24', '2026-01-25'] Spark 3.5.4 timezone=UTC
+Источник событий: rows=6000 users=100 event_time=[2026-01-01 00:10:55, 2026-02-01 08:29:58]
+
+====================================================================================================
+1. SCD2: s3a://hw23/results/demo/user_scd2
+====================================================================================================
+
+--- snapshot_date=2026-01-23  (s3a://hw23/results/demo/user_scd2/snapshot_date=2026-01-23)
+rows=961 users=100 current_rows=100 valid_from=[2026-01-01 00:10:55, 2026-01-23 23:17:35]
+[OK  ] 2026-01-23: нет дублей ключа (user_id, valid_from) — дублей=0
+[OK  ] 2026-01-23: нет пересечений интервалов [valid_from, valid_to) — пересечений=0
+[OK  ] 2026-01-23: valid_to = valid_from следующей версии, у последней NULL — нарушений=0
+[OK  ] 2026-01-23: ровно одна текущая версия на пользователя — нарушений=0
+[OK  ] 2026-01-23: is_current=true ⇔ valid_to IS NULL — нарушений=0
+[OK  ] 2026-01-23: нет лишних версий (соседние версии различаются по ФИО/почте/логину) — лишних=0
+[OK  ] 2026-01-23: нет будущих событий (valid_from < конец интервала) — будущих=0
+[OK  ] 2026-01-23: NULL только в valid_to — строк с NULL=0
+[OK  ] 2026-01-23: snapshot_date = 2026-01-23
+
+--- snapshot_date=2026-01-24  (s3a://hw23/results/demo/user_scd2/snapshot_date=2026-01-24)
+rows=995 users=100 current_rows=100 valid_from=[2026-01-01 00:10:55, 2026-01-24 23:41:16]
+[OK  ] 2026-01-24: нет дублей ключа (user_id, valid_from) — дублей=0
+[OK  ] 2026-01-24: нет пересечений интервалов [valid_from, valid_to) — пересечений=0
+[OK  ] 2026-01-24: valid_to = valid_from следующей версии, у последней NULL — нарушений=0
+[OK  ] 2026-01-24: ровно одна текущая версия на пользователя — нарушений=0
+[OK  ] 2026-01-24: is_current=true ⇔ valid_to IS NULL — нарушений=0
+[OK  ] 2026-01-24: нет лишних версий (соседние версии различаются по ФИО/почте/логину) — лишних=0
+[OK  ] 2026-01-24: нет будущих событий (valid_from < конец интервала) — будущих=0
+[OK  ] 2026-01-24: NULL только в valid_to — строк с NULL=0
+[OK  ] 2026-01-24: snapshot_date = 2026-01-24
+
+--- snapshot_date=2026-01-25  (s3a://hw23/results/demo/user_scd2/snapshot_date=2026-01-25)
+rows=1036 users=100 current_rows=100 valid_from=[2026-01-01 00:10:55, 2026-01-25 23:25:27]
+[OK  ] 2026-01-25: нет дублей ключа (user_id, valid_from) — дублей=0
+[OK  ] 2026-01-25: нет пересечений интервалов [valid_from, valid_to) — пересечений=0
+[OK  ] 2026-01-25: valid_to = valid_from следующей версии, у последней NULL — нарушений=0
+[OK  ] 2026-01-25: ровно одна текущая версия на пользователя — нарушений=0
+[OK  ] 2026-01-25: is_current=true ⇔ valid_to IS NULL — нарушений=0
+[OK  ] 2026-01-25: нет лишних версий (соседние версии различаются по ФИО/почте/логину) — лишних=0
+[OK  ] 2026-01-25: нет будущих событий (valid_from < конец интервала) — будущих=0
+[OK  ] 2026-01-25: NULL только в valid_to — строк с NULL=0
+[OK  ] 2026-01-25: snapshot_date = 2026-01-25
+
+====================================================================================================
+2. Получатели: s3a://hw23/results/demo/campaign_recipients
+====================================================================================================
+
+--- calculation_date=2026-01-23  (s3a://hw23/results/demo/campaign_recipients/calculation_date=2026-01-23)
+rows=53 distinct_users=53 campaigns_in_interval=3
+Получатели по campaign_id (рассылки интервала, включая с нулём получателей):
++-----------+-------------+------------+-------------------+----------+
+|campaign_id|campaign_name|email_domain|send_at            |recipients|
++-----------+-------------+------------+-------------------+----------+
+|11         |Campaign_0011|mail.example|2026-01-23 07:18:34|10        |
+|16         |Campaign_0016|post.example|2026-01-23 03:02:59|23        |
+|23         |Campaign_0023|example.com |2026-01-23 11:37:34|20        |
++-----------+-------------+------------+-------------------+----------+
+
+[OK  ] 2026-01-23: нет дублей (campaign_id, user_id) — дублей=0
+[OK  ] 2026-01-23: домен почты совпадает с email_domain (без учёта регистра) — нарушений=0
+[OK  ] 2026-01-23: send_at внутри [user_valid_from, user_valid_to) — нарушений=0
+[OK  ] 2026-01-23: send_at внутри интервала запуска — нарушений=0
+[OK  ] 2026-01-23: каждая строка соответствует версии из снимка SCD2 за 2026-01-23 — нарушений=0
+[OK  ] 2026-01-23: NULL только в user_valid_to — строк с NULL=0
+
+--- calculation_date=2026-01-24  (s3a://hw23/results/demo/campaign_recipients/calculation_date=2026-01-24)
+rows=25 distinct_users=25 campaigns_in_interval=1
+Получатели по campaign_id (рассылки интервала, включая с нулём получателей):
++-----------+-------------+-------------+-------------------+----------+
+|campaign_id|campaign_name|email_domain |send_at            |recipients|
++-----------+-------------+-------------+-------------------+----------+
+|21         |Campaign_0021|inbox.example|2026-01-24 05:07:48|25        |
++-----------+-------------+-------------+-------------------+----------+
+
+[OK  ] 2026-01-24: нет дублей (campaign_id, user_id) — дублей=0
+[OK  ] 2026-01-24: домен почты совпадает с email_domain (без учёта регистра) — нарушений=0
+[OK  ] 2026-01-24: send_at внутри [user_valid_from, user_valid_to) — нарушений=0
+[OK  ] 2026-01-24: send_at внутри интервала запуска — нарушений=0
+[OK  ] 2026-01-24: каждая строка соответствует версии из снимка SCD2 за 2026-01-24 — нарушений=0
+[OK  ] 2026-01-24: NULL только в user_valid_to — строк с NULL=0
+
+--- calculation_date=2026-01-25  (s3a://hw23/results/demo/campaign_recipients/calculation_date=2026-01-25)
+rows=22 distinct_users=22 campaigns_in_interval=1
+Получатели по campaign_id (рассылки интервала, включая с нулём получателей):
++-----------+-------------+---------------+-------------------+----------+
+|campaign_id|campaign_name|email_domain   |send_at            |recipients|
++-----------+-------------+---------------+-------------------+----------+
+|19         |Campaign_0019|webmail.example|2026-01-25 05:32:10|22        |
++-----------+-------------+---------------+-------------------+----------+
+
+[OK  ] 2026-01-25: нет дублей (campaign_id, user_id) — дублей=0
+[OK  ] 2026-01-25: домен почты совпадает с email_domain (без учёта регистра) — нарушений=0
+[OK  ] 2026-01-25: send_at внутри [user_valid_from, user_valid_to) — нарушений=0
+[OK  ] 2026-01-25: send_at внутри интервала запуска — нарушений=0
+[OK  ] 2026-01-25: каждая строка соответствует версии из снимка SCD2 за 2026-01-25 — нарушений=0
+[OK  ] 2026-01-25: NULL только в user_valid_to — строк с NULL=0
+
+====================================================================================================
+3. Метаполя:
+====================================================================================================
++-------------------+----------+-----------------------------+------------------------------------+-------------------------+--------------------+-------------------+----+--------------------------+--------------------------+
+|_table             |_date     |_dag_id                      |_run_id                             |_task_id                 |_data_interval_start|_data_interval_end |rows|min_loaded_at             |max_loaded_at             |
++-------------------+----------+-----------------------------+------------------------------------+-------------------------+--------------------+-------------------+----+--------------------------+--------------------------+
+|user_scd2          |2026-01-23|hw23_scd2_campaign_recipients|scheduled__2026-01-23T00:00:00+00:00|build_user_scd2          |2026-01-23 00:00:00 |2026-01-24 00:00:00|961 |2026-11-17 22:49:35.818455|2026-11-17 22:49:35.818455|
+|campaign_recipients|2026-01-23|hw23_scd2_campaign_recipients|scheduled__2026-01-23T00:00:00+00:00|build_campaign_recipients|2026-01-23 00:00:00 |2026-01-24 00:00:00|53  |2026-11-17 22:49:48.450499|2026-11-17 22:49:48.450499|
+|user_scd2          |2026-01-24|hw23_scd2_campaign_recipients|scheduled__2026-01-24T00:00:00+00:00|build_user_scd2          |2026-01-24 00:00:00 |2026-01-25 00:00:00|995 |2026-11-17 22:28:26.929759|2026-11-17 22:28:26.929759|
+|campaign_recipients|2026-01-24|hw23_scd2_campaign_recipients|scheduled__2026-01-24T00:00:00+00:00|build_campaign_recipients|2026-01-24 00:00:00 |2026-01-25 00:00:00|25  |2026-11-17 22:28:36.115809|2026-11-17 22:28:36.115809|
+|user_scd2          |2026-01-25|hw23_scd2_campaign_recipients|scheduled__2026-01-25T00:00:00+00:00|build_user_scd2          |2026-01-25 00:00:00 |2026-01-26 00:00:00|1036|2026-11-17 22:28:43.749736|2026-11-17 22:28:43.749736|
+|campaign_recipients|2026-01-25|hw23_scd2_campaign_recipients|scheduled__2026-01-25T00:00:00+00:00|build_campaign_recipients|2026-01-25 00:00:00 |2026-01-26 00:00:00|22  |2026-11-17 22:28:52.194307|2026-11-17 22:28:52.194307|
++-------------------+----------+-----------------------------+------------------------------------+-------------------------+--------------------+-------------------+----+--------------------------+--------------------------+
+
+Пустые партиции (0 строк) в сводку не попадают — их количество подтверждается проверками 1–2.
+[OK  ] нет NULL/пустых значений в метаполях — строк с NULL=0
+[OK  ] в каждой партиции один набор метаполей (один запуск, один _loaded_at) — нарушений=0
+[OK  ] интервал = ровно сутки с 00:00 UTC, дата партиции = дата начала интервала — нарушений=0
+[OK  ] _task_id соответствует задаче, записавшей таблицу
+[OK  ] у обеих задач одной даты одинаковые _dag_id, _run_id и интервал — расхождений=0
+
+====================================================================================================
+План JOIN (calculation_date=2026-01-25)
+====================================================================================================
+== Physical Plan ==
+AdaptiveSparkPlan (10)
++- Project (9)
+   +- BroadcastHashJoin Inner BuildRight (8)
+      :- Project (3)
+      :  +- Filter (2)
+      :     +- Scan parquet  (1)
+      +- BroadcastExchange (7)
+         +- Project (6)
+            +- Filter (5)
+               +- Scan csv  (4)
+
+
+(1) Scan parquet 
+Output [7]: [user_id#25662L, user_fio#25663, user_email#25664, user_login#25665, valid_from#25666, valid_to#25667, snapshot_date#25675]
+Batched: true
+Location: InMemoryFileIndex [s3a://hw23/results/demo/user_scd2/snapshot_date=2026-01-25]
+PushedFilters: [IsNotNull(valid_from)]
+ReadSchema: struct<user_id:bigint,user_fio:string,user_email:string,user_login:string,valid_from:timestamp,valid_to:timestamp>
+
+(2) Filter
+Input [7]: [user_id#25662L, user_fio#25663, user_email#25664, user_login#25665, valid_from#25666, valid_to#25667, snapshot_date#25675]
+Condition : (isnotnull(lower(substring_index(user_email#25664, @, -1))) AND isnotnull(valid_from#25666))
+
+(3) Project
+Output [7]: [user_id#25662L, user_fio#25663, user_email#25664, user_login#25665, valid_from#25666, valid_to#25667, lower(substring_index(user_email#25664, @, -1)) AS _domain_lc#25706]
+Input [7]: [user_id#25662L, user_fio#25663, user_email#25664, user_login#25665, valid_from#25666, valid_to#25667, snapshot_date#25675]
+
+(4) Scan csv 
+Output [4]: [campaign_id#25690L, email_domain#25691, send_at#25692, campaign_name#25693]
+Batched: false
+Location: InMemoryFileIndex [s3a://hw23/raw/demo/campaigns.csv]
+PushedFilters: [IsNotNull(send_at), GreaterThanOrEqual(send_at,2026-01-25 00:00:00.0), LessThan(send_at,2026-01-26 00:00:00.0)]
+ReadSchema: struct<campaign_id:bigint,email_domain:string,send_at:timestamp,campaign_name:string>
+
+(5) Filter
+Input [4]: [campaign_id#25690L, email_domain#25691, send_at#25692, campaign_name#25693]
+Condition : (((isnotnull(send_at#25692) AND (send_at#25692 >= 2026-01-25 00:00:00)) AND (send_at#25692 < 2026-01-26 00:00:00)) AND isnotnull(lower(email_domain#25691)))
+
+(6) Project
+Output [5]: [campaign_id#25690L, email_domain#25691, send_at#25692, campaign_name#25693, lower(email_domain#25691) AS _domain_lc#25714]
+Input [4]: [campaign_id#25690L, email_domain#25691, send_at#25692, campaign_name#25693]
+
+(7) BroadcastExchange
+Input [5]: [campaign_id#25690L, email_domain#25691, send_at#25692, campaign_name#25693, _domain_lc#25714]
+Arguments: HashedRelationBroadcastMode(List(input[4, string, true]),false), [plan_id=7652]
+
+(8) BroadcastHashJoin
+Left keys [1]: [_domain_lc#25706]
+Right keys [1]: [_domain_lc#25714]
+Join type: Inner
+Join condition: ((valid_from#25666 <= send_at#25692) AND (isnull(valid_to#25667) OR (send_at#25692 < valid_to#25667)))
+
+(9) Project
+Output [10]: [campaign_id#25690L, campaign_name#25693, send_at#25692, email_domain#25691, user_id#25662L, user_fio#25663, user_email#25664, user_login#25665, valid_from#25666 AS user_valid_from#25744, valid_to#25667 AS user_valid_to#25745]
+Input [12]: [user_id#25662L, user_fio#25663, user_email#25664, user_login#25665, valid_from#25666, valid_to#25667, _domain_lc#25706, campaign_id#25690L, email_domain#25691, send_at#25692, campaign_name#25693, _domain_lc#25714]
+
+(10) AdaptiveSparkPlan
+Output [10]: [campaign_id#25690L, campaign_name#25693, send_at#25692, email_domain#25691, user_id#25662L, user_fio#25663, user_email#25664, user_login#25665, user_valid_from#25744, user_valid_to#25745]
+Arguments: isFinalPlan=false
+
+
+
+====================================================================================================
+ИТОГ
+====================================================================================================
+ALL CHECKS PASSED
